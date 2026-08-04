@@ -1,0 +1,37 @@
+# ==========================
+# Core Libraries
+# ==========================
+
+numpy
+pandas
+
+# ==========================
+# Visualization
+# ==========================
+
+matplotlib
+
+# ==========================
+# Machine Learning
+# ==========================
+
+scikit-learn
+catboost
+
+# ==========================
+# Model Saving
+# ==========================
+
+joblib
+
+# ==========================
+# Future Libraries
+# (Uncomment when needed)
+# ==========================
+
+# lightgbm
+# xgboost
+# shap
+# optuna
+# plotly
+# seaborn
