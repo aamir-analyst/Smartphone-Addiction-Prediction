@@ -1,16 +1,25 @@
 import os
 import joblib
 
-
-# ==========================================================
-# Create Models Folder
-# ==========================================================
-
-MODEL_DIR = "models"
-
-os.makedirs(
+from config.config import (
     MODEL_DIR,
-    exist_ok=True,
+)
+
+from src.logger import logger
+
+from src.utils import (
+    create_directory,
+    print_header,
+    file_exists,
+)
+
+
+# ==========================================================
+# Create Model Directory
+# ==========================================================
+
+create_directory(
+    MODEL_DIR,
 )
 
 
@@ -20,52 +29,48 @@ os.makedirs(
 
 def save_model(
     model,
-    filename="model.pkl",
+    model_name,
 ):
 
-    path = os.path.join(
-        MODEL_DIR,
-        filename,
+    print_header(
+        "MODEL SAVED",
     )
 
-    joblib.dump(
-        model,
-        path,
-    )
+    try:
 
-    print()
+        model_path = os.path.join(
 
-    print("=" * 70)
-    print("MODEL SAVED")
-    print("=" * 70)
-    print(path)
+            MODEL_DIR,
 
+            model_name,
 
-# ==========================================================
-# Load Model
-# ==========================================================
+        )
 
-def load_model(
-    filename="model.pkl",
-):
+        joblib.dump(
 
-    path = os.path.join(
-        MODEL_DIR,
-        filename,
-    )
+            model,
 
-    model = joblib.load(
-        path,
-    )
+            model_path,
 
-    print()
+        )
 
-    print("=" * 70)
-    print("MODEL LOADED")
-    print("=" * 70)
-    print(path)
+        logger.info(
+            f"Model Path : {model_path}"
+        )
 
-    return model
+        logger.info(
+            "Model Saved Successfully"
+        )
+
+        return model_path
+
+    except Exception as e:
+
+        logger.exception(
+            f"Model Saving Failed : {e}"
+        )
+
+        raise
 
 
 # ==========================================================
@@ -74,25 +79,103 @@ def load_model(
 
 def save_preprocessor(
     preprocessor,
-    filename="preprocessor.pkl",
+    preprocessor_name,
 ):
 
-    path = os.path.join(
-        MODEL_DIR,
-        filename,
+    print_header(
+        "PREPROCESSOR SAVED",
     )
 
-    joblib.dump(
-        preprocessor,
-        path,
+    try:
+
+        preprocessor_path = os.path.join(
+
+            MODEL_DIR,
+
+            preprocessor_name,
+
+        )
+
+        joblib.dump(
+
+            preprocessor,
+
+            preprocessor_path,
+
+        )
+
+        logger.info(
+            f"Preprocessor Path : {preprocessor_path}"
+        )
+
+        logger.info(
+            "Preprocessor Saved Successfully"
+        )
+
+        return preprocessor_path
+
+    except Exception as e:
+
+        logger.exception(
+            f"Preprocessor Saving Failed : {e}"
+        )
+
+        raise
+
+
+# ==========================================================
+# Load Model
+# ==========================================================
+
+def load_model(
+    model_name,
+):
+
+    print_header(
+        "LOAD MODEL",
     )
 
-    print()
+    try:
 
-    print("=" * 70)
-    print("PREPROCESSOR SAVED")
-    print("=" * 70)
-    print(path)
+        model_path = os.path.join(
+
+            MODEL_DIR,
+
+            model_name,
+
+        )
+
+        if not file_exists(
+            model_path,
+        ):
+
+            raise FileNotFoundError(
+
+                f"Model Not Found : {model_path}"
+
+            )
+
+        logger.info(
+            f"Loading Model : {model_path}"
+        )
+
+        model = joblib.load(
+            model_path,
+        )
+
+        logger.info(
+            "Model Loaded Successfully"
+        )
+
+        return model
+
+    except Exception as e:
+
+        logger.exception(
+            f"Model Loading Failed : {e}"
+        )
+
+        raise
 
 
 # ==========================================================
@@ -100,23 +183,51 @@ def save_preprocessor(
 # ==========================================================
 
 def load_preprocessor(
-    filename="preprocessor.pkl",
+    preprocessor_name,
 ):
 
-    path = os.path.join(
-        MODEL_DIR,
-        filename,
+    print_header(
+        "LOAD PREPROCESSOR",
     )
 
-    preprocessor = joblib.load(
-        path,
-    )
+    try:
 
-    print()
+        preprocessor_path = os.path.join(
 
-    print("=" * 70)
-    print("PREPROCESSOR LOADED")
-    print("=" * 70)
-    print(path)
+            MODEL_DIR,
 
-    return preprocessor
+            preprocessor_name,
+
+        )
+
+        if not file_exists(
+            preprocessor_path,
+        ):
+
+            raise FileNotFoundError(
+
+                f"Preprocessor Not Found : {preprocessor_path}"
+
+            )
+
+        logger.info(
+            f"Loading Preprocessor : {preprocessor_path}"
+        )
+
+        preprocessor = joblib.load(
+            preprocessor_path,
+        )
+
+        logger.info(
+            "Preprocessor Loaded Successfully"
+        )
+
+        return preprocessor
+
+    except Exception as e:
+
+        logger.exception(
+            f"Preprocessor Loading Failed : {e}"
+        )
+
+        raise

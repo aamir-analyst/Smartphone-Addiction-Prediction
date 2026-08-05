@@ -1,513 +1,617 @@
 import os
+
 import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+from config.config import (
+    REPORT_DIR,
+)
+
+from src.logger import logger
+
+from src.utils import (
+    create_directory,
+    save_text,
+    print_header,
+)
 
 # ==========================================================
-# Create Output Folder
+# Create Report Directory
 # ==========================================================
 
-
-PLOT_DIR = "outputs/plots"
-REPORT_DIR = "outputs/reports"
-
-os.makedirs(PLOT_DIR, exist_ok=True)
-os.makedirs(REPORT_DIR, exist_ok=True)
+create_directory(
+    REPORT_DIR,
+)
 
 # ==========================================================
 # Dataset Overview
 # ==========================================================
 
-def dataset_overview(train, test, submission):
+def dataset_overview(
+    train,
+    test,
+    submission,
+):
 
-    print("=" * 70)
-    print("DATASET OVERVIEW")
-    print("=" * 70)
+    print_header(
+        "DATASET OVERVIEW",
+    )
 
-    print(f"\nTrain Shape      : {train.shape}")
-    print(f"Test Shape       : {test.shape}")
-    print(f"Submission Shape : {submission.shape}")
+    logger.info(
+        f"Train Shape      : {train.shape}"
+    )
 
-    print("\nColumns")
-    print(train.columns.tolist())
+    logger.info(
+        f"Test Shape       : {test.shape}"
+    )
 
-    print("\nData Types")
-    print(train.dtypes)
+    logger.info(
+        f"Submission Shape : {submission.shape}"
+    )
 
+    logger.info("\nColumns")
 
-# ==========================================================
+    logger.info(
+        train.columns.tolist()
+    )
+
+    logger.info("\nData Types")
+
+    logger.info(
+        train.dtypes
+    )
+
+    # ==========================================================
 # Missing Value Analysis
 # ==========================================================
 
-def missing_value_analysis(train, test):
+def missing_value_analysis(
+    train,
+    test,
+):
 
-    print("=" * 70)
-    print("MISSING VALUE ANALYSIS")
-    print("=" * 70)
+    print_header(
+        "MISSING VALUE ANALYSIS",
+    )
 
     train_missing = (
-        train.isnull().sum() / len(train)
-    ) * 100
+
+        train.isnull().mean()
+
+        * 100
+
+    ).sort_values(
+        ascending=False,
+    )
 
     test_missing = (
-        test.isnull().sum() / len(test)
-    ) * 100
 
-    print("\nTrain Missing Values (%)")
-    print(train_missing.sort_values(ascending=False))
+        test.isnull().mean()
 
-    print("\nTest Missing Values (%)")
-    print(test_missing.sort_values(ascending=False))
+        * 100
 
+    ).sort_values(
+        ascending=False,
+    )
 
-# ==========================================================
+    logger.info(
+        "\nTrain Missing Values (%)"
+    )
+
+    logger.info(
+        train_missing
+    )
+
+    logger.info(
+        "\nTest Missing Values (%)"
+    )
+
+    logger.info(
+        test_missing
+    )
+
+    # ==========================================================
 # Duplicate Analysis
 # ==========================================================
 
-def duplicate_analysis(train, test):
+def duplicate_analysis(
+    train,
+    test,
+):
 
-    print("=" * 70)
-    print("DUPLICATE ANALYSIS")
-    print("=" * 70)
+    print_header(
+        "DUPLICATE ANALYSIS",
+    )
 
-    print(f"\nTrain Duplicates : {train.duplicated().sum()}")
-    print(f"Test Duplicates  : {test.duplicated().sum()}")
+    logger.info(
+        f"Train Duplicates : {train.duplicated().sum()}"
+    )
 
+    logger.info(
+        f"Test Duplicates  : {test.duplicated().sum()}"
+    )
 
+    # ==========================================================
+# Target Analysis
 # ==========================================================
-# Target Variable Analysis
-# ==========================================================
 
-def target_analysis(train):
+def target_analysis(
+    train,
+):
 
-    print("=" * 70)
-    print("TARGET ANALYSIS")
-    print("=" * 70)
-
-    print("\nValue Counts")
-
-    print(
-        train["addicted_label"].value_counts()
+    print_header(
+        "TARGET ANALYSIS",
     )
 
-    print("\nPercentage")
+    value_counts = train[
+        "addicted_label"
+    ].value_counts()
 
-    print(
-        train["addicted_label"]
-        .value_counts(normalize=True)
-        * 100
+    percentage = train[
+        "addicted_label"
+    ].value_counts(
+        normalize=True,
+    ) * 100
+
+    logger.info("\nValue Counts")
+
+    logger.info(
+        value_counts
     )
 
-    plt.figure(figsize=(6,5))
+    logger.info("\nPercentage")
 
-    train["addicted_label"].value_counts().plot(
-        kind="bar"
+    logger.info(
+        percentage
     )
 
-    plt.title("Target Distribution")
+    plt.figure(
+        figsize=(6,5),
+    )
 
-    plt.xlabel("Addicted Label")
+    value_counts.plot(
+        kind="bar",
+    )
 
-    plt.ylabel("Count")
+    plt.title(
+        "Target Distribution",
+    )
+
+    plt.xlabel(
+        "Addicted Label",
+    )
+
+    plt.ylabel(
+        "Count",
+    )
 
     plt.tight_layout()
 
     plt.savefig(
-        f"{PLOT_DIR}/target_distribution.png"
+        "outputs/plots/target_distribution.png",
+        dpi=300,
     )
 
-    plt.show()
     plt.close()
 
-# ==========================================================
+    # ==========================================================
 # Numerical Statistics
 # ==========================================================
 
-def numerical_statistics(train):
+def numerical_statistics(
+    train,
+):
 
-    print("=" * 70)
-    print("NUMERICAL STATISTICS")
-    print("=" * 70)
+    print_header(
+        "NUMERICAL STATISTICS",
+    )
 
     numerical_columns = train.select_dtypes(
-        include="number"
-    ).columns
-
-    numerical_columns = numerical_columns.drop(
-        "addicted_label"
+        include="number",
     )
 
-    print()
-
-    print(
-        train[numerical_columns]
-        .describe()
-        .T
+    logger.info(
+        "\n%s",
+        numerical_columns.describe().T,
     )
-
-
-# ==========================================================
-# Histogram Analysis
-# ==========================================================
-
-def histogram_analysis(train):
-
-    numerical_columns = train.select_dtypes(
-        include="number"
-    ).columns
-
-    numerical_columns = numerical_columns.drop(
-        "addicted_label"
-    )
-
-    train[numerical_columns].hist(
-
-        figsize=(18,12),
-
-        bins=30,
-
-    )
-
-    plt.tight_layout()
-
-    plt.savefig(
-        f"{PLOT_DIR}/histograms.png"
-    )
-
-    plt.show()
-    plt.close("all")
-
-    # ==========================================================
-# Boxplot Analysis
-# ==========================================================
-
-def boxplot_analysis(train):
-
-    numerical_columns = train.select_dtypes(
-        include="number"
-    ).columns.drop("addicted_label")
-
-    train[numerical_columns].plot(
-        kind="box",
-        subplots=True,
-        layout=(4,3),
-        figsize=(18,12)
-    )
-
-    plt.tight_layout()
-
-    plt.savefig(
-        f"{PLOT_DIR}/boxplots.png"
-    )
-
-    plt.show()
-    plt.close()
-
-
-    # ==========================================================
-# Correlation Heatmap
-# ==========================================================
-
-def correlation_heatmap(train):
-
-    corr = train.corr(numeric_only=True)
-
-    plt.figure(figsize=(10,8))
-
-    plt.imshow(
-        corr,
-        cmap="coolwarm",
-        aspect="auto"
-    )
-
-    plt.xticks(
-        range(len(corr.columns)),
-        corr.columns,
-        rotation=90
-    )
-
-    plt.yticks(
-        range(len(corr.columns)),
-        corr.columns
-    )
-
-    plt.colorbar()
-
-    plt.title("Correlation Heatmap")
-
-    plt.tight_layout()
-
-    plt.savefig(
-        f"{PLOT_DIR}/correlation_heatmap.png"
-    )
-
-    plt.show()
-    plt.close()
-
 
     # ==========================================================
 # Correlation With Target
 # ==========================================================
 
-def correlation_with_target(train):
+def correlation_with_target(
+    train,
+):
 
-    print("="*70)
-    print("CORRELATION WITH TARGET")
-    print("="*70)
-
-    corr = train.corr(
-        numeric_only=True
-    )["addicted_label"].sort_values(
-        ascending=False
+    print_header(
+        "CORRELATION WITH TARGET",
     )
 
-    print(corr)
+    correlation = train.corr(
+        numeric_only=True,
+    )["addicted_label"].sort_values(
+        ascending=False,
+    )
 
-
+    logger.info(
+        "\n%s",
+        correlation,
+    )
 
     # ==========================================================
-# Categorical Analysis
+# Correlation Heatmap
 # ==========================================================
 
-def categorical_analysis(train):
+def correlation_heatmap(
+    train,
+):
 
-    categorical_columns = train.select_dtypes(
-        include="object"
-    ).columns
+    logger.info(
+        "Generating Correlation Heatmap..."
+    )
 
-    for column in categorical_columns:
+    correlation = train.corr(
+        numeric_only=True,
+    )
 
-        plt.figure(figsize=(6,4))
+    plt.figure(
+        figsize=(12, 8),
+    )
 
-        train[column].value_counts().plot(
-            kind="bar"
-        )
+    sns.heatmap(
 
-        plt.title(column)
+        correlation,
 
-        plt.tight_layout()
+        annot=True,
 
-        plt.savefig(
-            f"{PLOT_DIR}/{column}.png"
-        )
+        cmap="coolwarm",
 
-        plt.show()
-        plt.close()
+        fmt=".2f",
 
+    )
 
- # ==========================================================
-# Target vs Numerical
+    plt.title(
+        "Correlation Heatmap",
+    )
+
+    plt.tight_layout()
+
+    plt.savefig(
+
+        "outputs/plots/correlation_heatmap.png",
+
+        dpi=300,
+
+    )
+
+    plt.close()
+
+    logger.info(
+        "Correlation Heatmap Saved"
+    )
+
+    # ==========================================================
+# Histogram Analysis
 # ==========================================================
 
-def target_vs_numerical(train):
+def histogram_analysis(
+    train,
+):
+
+    logger.info(
+        "Generating Histograms..."
+    )
 
     numerical_columns = train.select_dtypes(
-        include="number"
+        include="number",
     ).columns.drop(
-        ["id", "addicted_label"]
+        "addicted_label",
     )
 
     for column in numerical_columns:
 
-        ax = train.boxplot(
-            column=column,
-            by="addicted_label",
-            figsize=(7,5)
+        plt.figure(
+            figsize=(7, 5),
         )
 
-        ax.set_title(f"{column} vs Target")
+        train[column].hist(
+            bins=30,
+        )
 
-        plt.suptitle("")
+        plt.title(
+            f"{column} Distribution",
+        )
 
-        plt.xlabel("Addicted Label")
+        plt.xlabel(
+            column,
+        )
 
-        plt.ylabel(column)
+        plt.ylabel(
+            "Frequency",
+        )
 
         plt.tight_layout()
 
         plt.savefig(
-            f"{PLOT_DIR}/target_vs_{column}.png"
-        )
 
-        plt.show()
+            f"outputs/plots/hist_{column}.png",
+
+            dpi=300,
+
+        )
 
         plt.close()
 
+    logger.info(
+        "Histogram Analysis Completed"
+    )
 
+    # ==========================================================
+# Boxplot Analysis
 # ==========================================================
-# Target vs Categorical
+
+def boxplot_analysis(
+    train,
+):
+
+    logger.info(
+        "Generating Boxplots..."
+    )
+
+    numerical_columns = train.select_dtypes(
+        include="number",
+    ).columns.drop(
+        "addicted_label",
+    )
+
+    for column in numerical_columns:
+
+        plt.figure(
+            figsize=(7, 5),
+        )
+
+        train.boxplot(
+            column=column,
+        )
+
+        plt.title(
+            f"{column} Boxplot",
+        )
+
+        plt.tight_layout()
+
+        plt.savefig(
+
+            f"outputs/plots/boxplot_{column}.png",
+
+            dpi=300,
+
+        )
+
+        plt.close()
+
+    logger.info(
+        "Boxplot Analysis Completed"
+    )
+
+    # ==========================================================
+# Target vs Numerical
 # ==========================================================
 
-def target_vs_categorical(train):
+def target_vs_numerical(
+    train,
+):
 
-    categorical_columns = train.select_dtypes(
-        include="object"
-    ).columns
+    logger.info(
+        "Generating Target vs Numerical Plots..."
+    )
 
-    for column in categorical_columns:
+    numerical_columns = train.select_dtypes(
+        include="number",
+    ).columns.drop(
+        [
+            "id",
+            "addicted_label",
+        ],
+        errors="ignore",
+    )
 
-        table = train.groupby(
-            [column,"addicted_label"]
-        ).size().unstack(fill_value=0)
+    for column in numerical_columns:
 
-        table.plot(
-            kind="bar",
-            figsize=(7,5)
+        plt.figure(
+            figsize=(7, 5),
+        )
+
+        train.boxplot(
+            column=column,
+            by="addicted_label",
         )
 
         plt.title(
             f"{column} vs Target"
         )
 
+        plt.suptitle("")
+
         plt.tight_layout()
 
         plt.savefig(
-            f"{PLOT_DIR}/target_vs_{column}.png"
+            f"outputs/plots/target_vs_{column}.png",
+            dpi=300,
         )
 
-        plt.show()
         plt.close()
 
-# ==========================================================
-# Outlier Analysis (IQR Method)
+    logger.info(
+        "Target vs Numerical Completed"
+    )
+
+    # ==========================================================
+# Target vs Categorical
 # ==========================================================
 
-def outlier_analysis(train):
+def target_vs_categorical(
+    train,
+):
 
-    print("=" * 70)
-    print("OUTLIER ANALYSIS")
-    print("=" * 70)
+    logger.info(
+        "Generating Target vs Categorical..."
+    )
+
+    categorical_columns = train.select_dtypes(
+        include="object",
+    ).columns
+
+    for column in categorical_columns:
+
+        plt.figure(
+            figsize=(8, 5),
+        )
+
+        pd.crosstab(
+            train[column],
+            train["addicted_label"],
+        ).plot(
+            kind="bar",
+        )
+
+        plt.title(
+            f"{column} vs Target"
+        )
+
+        plt.xlabel(column)
+
+        plt.ylabel("Count")
+
+        plt.tight_layout()
+
+        plt.savefig(
+            f"outputs/plots/{column}_target.png",
+            dpi=300,
+        )
+
+        plt.close("all")
+
+    logger.info(
+        "Target vs Categorical Completed"
+    )
+
+    # ==========================================================
+# Outlier Analysis
+# ==========================================================
+
+def outlier_analysis(
+    train,
+):
+
+    print_header(
+        "OUTLIER ANALYSIS",
+    )
 
     numerical_columns = train.select_dtypes(
-        include="number"
-    ).columns.drop(["id", "addicted_label"])
+        include="number",
+    ).columns.drop(
+        [
+            "id",
+            "addicted_label",
+        ],
+        errors="ignore",
+    )
 
     for column in numerical_columns:
 
         q1 = train[column].quantile(0.25)
+
         q3 = train[column].quantile(0.75)
 
         iqr = q3 - q1
 
-        lower = q1 - (1.5 * iqr)
-        upper = q3 + (1.5 * iqr)
+        lower = q1 - 1.5 * iqr
+
+        upper = q3 + 1.5 * iqr
 
         outliers = train[
-            (train[column] < lower) |
+            (train[column] < lower)
+            |
             (train[column] > upper)
         ]
 
-        print(f"{column:30} : {len(outliers)}")
+        logger.info(
+            f"{column:30}: {len(outliers)}"
+        )
 
-
-
-       # ==========================================================
+        # ==========================================================
 # Skewness Analysis
 # ==========================================================
 
-def skewness_analysis(train):
+def skewness_analysis(
+    train,
+):
 
-    print("=" * 70)
-    print("SKEWNESS ANALYSIS")
-    print("=" * 70)
+    print_header(
+        "SKEWNESS ANALYSIS",
+    )
 
     numerical_columns = train.select_dtypes(
-        include="number"
-    ).columns.drop(["id", "addicted_label"])
-
-    skew = train[numerical_columns].skew()
-
-    print(skew.sort_values(
-        ascending=False
-    ))
-
-
-
-     # ==========================================================
-# Missing Value Plot
-# ==========================================================
-
-def missing_value_plot(train):
-
-    missing = (
-        train.isnull().sum()
-        / len(train)
-    ) * 100
-
-    plt.figure(figsize=(10,5))
-
-    missing.sort_values(
-        ascending=False
-    ).plot(
-        kind="bar"
+        include="number",
+    ).columns.drop(
+        [
+            "id",
+            "addicted_label",
+        ],
+        errors="ignore",
     )
 
-    plt.ylabel("Missing %")
-
-    plt.title("Missing Values")
-
-    plt.tight_layout()
-
-    plt.savefig(
-        f"{PLOT_DIR}/missing_values.png"
+    logger.info(
+        "\n%s",
+        train[
+            numerical_columns
+        ].skew().sort_values(
+            ascending=False,
+        ),
     )
-
-    plt.show()
-    plt.close()
-
-
 
     # ==========================================================
 # Generate EDA Report
 # ==========================================================
 
-def generate_eda_report(
-    train,
-    test,
-):
+def generate_eda_report():
 
-    report_path = (
-        f"{REPORT_DIR}/eda_report.txt"
+    report = ""
+
+    report += "=" * 70 + "\n"
+    report += "EDA COMPLETED SUCCESSFULLY\n"
+    report += "=" * 70 + "\n"
+
+    report += "\nGenerated Sections\n"
+
+    report += "- Dataset Overview\n"
+    report += "- Missing Value Analysis\n"
+    report += "- Duplicate Analysis\n"
+    report += "- Target Analysis\n"
+    report += "- Numerical Statistics\n"
+    report += "- Correlation Analysis\n"
+    report += "- Histogram Analysis\n"
+    report += "- Boxplot Analysis\n"
+    report += "- Target vs Numerical\n"
+    report += "- Target vs Categorical\n"
+    report += "- Outlier Analysis\n"
+    report += "- Skewness Analysis\n"
+
+    report_path = os.path.join(
+        REPORT_DIR,
+        "eda_report.txt",
     )
 
-    with open(
+    save_text(
+        report,
         report_path,
-        "w",
-        encoding="utf-8"
-    ) as f:
+    )
 
-        f.write("=" * 70 + "\n")
-        f.write("EDA REPORT\n")
-        f.write("=" * 70 + "\n\n")
-
-        f.write(f"Train Shape : {train.shape}\n")
-        f.write(f"Test Shape : {test.shape}\n\n")
-
-        f.write("Missing Values (%)\n")
-
-        f.write(
-            str(
-                (
-                    train.isnull().sum()
-                    / len(train)
-                ) * 100
-            )
-        )
-
-        f.write("\n\n")
-
-        f.write("Duplicates\n")
-
-        f.write(
-            str(
-                train.duplicated().sum()
-            )
-        )
-
-    print()
-
-    print(
+    logger.info(
         f"EDA Report Saved : {report_path}"
     )
-
 
 # ==========================================================
 # Run Complete EDA
@@ -543,11 +647,7 @@ def run_complete_eda(
         train,
     )
 
-    histogram_analysis(
-        train,
-    )
-
-    boxplot_analysis(
+    correlation_with_target(
         train,
     )
 
@@ -555,11 +655,11 @@ def run_complete_eda(
         train,
     )
 
-    correlation_with_target(
+    histogram_analysis(
         train,
     )
 
-    categorical_analysis(
+    boxplot_analysis(
         train,
     )
 
@@ -579,15 +679,4 @@ def run_complete_eda(
         train,
     )
 
-    missing_value_plot(
-        train,
-    )
-
-    generate_eda_report(
-        train,
-        test,
-    )
-
-
-
-
+    generate_eda_report()

@@ -3,20 +3,34 @@ import time
 
 from sklearn.model_selection import RandomizedSearchCV
 
-from config.config import RANDOM_STATE
-from src.train_model import get_model
+from config.config import (
+    RANDOM_STATE,
+    REPORT_DIR,
+    TUNING_ITERATIONS,
+    TUNING_CV,
+    TUNING_SCORING,
+    TUNING_REPORT_FILE,
+    N_JOBS,
+    CATBOOST_VERBOSE,
+)
+
 from src.logger import logger
 
+from src.train_model import get_model
+
+from src.utils import (
+    create_directory,
+    print_header,
+    save_text,
+)
+
 
 # ==========================================================
-# Report Directory
+# Create Report Directory
 # ==========================================================
 
-REPORT_DIR = "outputs/reports"
-
-os.makedirs(
+create_directory(
     REPORT_DIR,
-    exist_ok=True,
 )
 
 
@@ -29,122 +43,208 @@ def tune_model(
     y_train,
 ):
 
-    logger.info("=" * 70)
-    logger.info("HYPERPARAMETER TUNING")
-    logger.info("=" * 70)
+    print_header(
+        "HYPERPARAMETER TUNING",
+    )
 
     start_time = time.time()
 
-    model = get_model()
+    try:
 
-    param_grid = {
+        model = get_model()
 
-        "iterations": [
-            300,
-            500,
-            700,
-        ],
+        # ==================================================
+        # Parameter Grid
+        # ==================================================
 
-        "depth": [
-            4,
-            6,
-            8,
-            10,
-        ],
+        param_grid = {
 
-        "learning_rate": [
-            0.01,
-            0.03,
-            0.05,
-            0.1,
-        ],
+            "iterations": [
 
-        "l2_leaf_reg": [
-            1,
-            3,
-            5,
-            7,
-            9,
-        ],
+                300,
 
-    }
+                500,
 
-    search = RandomizedSearchCV(
+                700,
 
-        estimator=model,
+            ],
 
-        param_distributions=param_grid,
+            "depth": [
 
-        n_iter=20,
+                4,
 
-        scoring="roc_auc",
+                6,
 
-        cv=5,
+                8,
 
-        random_state=RANDOM_STATE,
+                10,
 
-        verbose=2,
+            ],
 
-        n_jobs=-1,
+            "learning_rate": [
 
-    )
+                0.01,
 
-    search.fit(
-        X_train,
-        y_train,
-    )
+                0.03,
 
-    end_time = time.time()
+                0.05,
 
-    execution_time = round(
-        end_time - start_time,
-        2,
-    )
+                0.10,
 
-    logger.info("Best Parameters")
+            ],
 
-    logger.info(
-        search.best_params_
-    )
+            "l2_leaf_reg": [
 
-    logger.info(
-        f"Best ROC-AUC : {search.best_score_:.5f}"
-    )
+                1,
 
-    logger.info(
-        f"Tuning Time : {execution_time} sec"
-    )
+                3,
 
-    with open(
-        f"{REPORT_DIR}/tuning_report.txt",
-        "w",
-        encoding="utf-8",
-    ) as f:
+                5,
 
-        f.write("=" * 70 + "\n")
-        f.write("HYPERPARAMETER TUNING REPORT\n")
-        f.write("=" * 70 + "\n\n")
+                7,
 
-        f.write("Best Parameters\n\n")
+                9,
 
-        f.write(
-            str(
-                search.best_params_
-            )
+            ],
+
+            "verbose": [
+
+                CATBOOST_VERBOSE,
+
+            ],
+
+        }
+
+        # ==================================================
+        # Randomized Search
+        # ==================================================
+
+        search = RandomizedSearchCV(
+
+            estimator=model,
+
+            param_distributions=param_grid,
+
+            n_iter=TUNING_ITERATIONS,
+
+            cv=TUNING_CV,
+
+            scoring=TUNING_SCORING,
+
+            random_state=RANDOM_STATE,
+
+            n_jobs=N_JOBS,
+
+            verbose=2,
+
+            refit=True,
+
         )
 
-        f.write("\n\n")
-
-        f.write(
-            f"Best ROC-AUC : {search.best_score_:.5f}\n"
+        logger.info(
+            "Running Randomized Search..."
         )
 
-        f.write(
-            f"Tuning Time : {execution_time} sec\n"
+        search.fit(
+
+            X_train,
+
+            y_train,
+
         )
 
-    logger.info(
-        "Tuning Report Saved"
-    )
+        execution_time = round(
 
-    return search.best_estimator_
+            time.time() - start_time,
+
+            2,
+
+        )
+
+        # ==================================================
+        # Best Result
+        # ==================================================
+
+        print_header(
+            "BEST PARAMETERS",
+        )
+
+        logger.info(
+            search.best_params_
+        )
+
+        logger.info(
+            f"Best ROC-AUC : {search.best_score_:.5f}"
+        )
+
+        logger.info(
+            f"Tuning Time : {execution_time} sec"
+        )
+
+        # ==================================================
+        # Report
+        # ==================================================
+
+        report = ""
+
+        report += "=" * 70 + "\n"
+
+        report += "HYPERPARAMETER TUNING REPORT\n"
+
+        report += "=" * 70 + "\n\n"
+
+        report += "Best Parameters\n\n"
+
+        for key, value in search.best_params_.items():
+
+            report += f"{key} : {value}\n"
+
+        report += "\n"
+
+        report += (
+
+            f"Best ROC-AUC : "
+
+            f"{search.best_score_:.5f}\n"
+
+        )
+
+        report += (
+
+            f"Tuning Time : "
+
+            f"{execution_time} sec\n"
+
+        )
+
+        report_path = os.path.join(
+
+            REPORT_DIR,
+
+            TUNING_REPORT_FILE,
+
+        )
+
+        save_text(
+
+            report,
+
+            report_path,
+
+        )
+
+        logger.info(
+            "Hyperparameter Tuning Completed"
+        )
+
+        return search.best_estimator_
+
+    except Exception as e:
+
+        logger.exception(
+
+            f"Hyperparameter Tuning Failed : {e}"
+
+        )
+
+        raise

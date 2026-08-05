@@ -1,36 +1,54 @@
 import time
 
+from config.config import (
+    ENABLE_HYPERPARAMETER_TUNING,
+    MODEL_FILE,
+    PREPROCESSOR_FILE,
+)
+
 from src.logger import logger
-from src.cross_validation import cross_validate_model
+
+from src.utils import (
+    print_header,
+)
+
 from src.data_loader import load_data
 from src.eda import run_complete_eda
-from src.hyperparameter_tuning import tune_model
 from src.feature_engineering import create_features
 from src.split_data import split_data
 from src.preprocessing import preprocess_data
+from src.cross_validation import cross_validate_model
+from src.learning_curve import generate_learning_curve
+from src.model_comparison import compare_models
+from src.hyperparameter_tuning import tune_model
 from src.train_model import train_model
 from src.evaluate import evaluate_model
 from src.feature_importance import plot_feature_importance
 from src.predict import make_submission
+
 from src.model_saver import (
     save_model,
     save_preprocessor,
 )
 
 
+# ==========================================================
+# Main
+# ==========================================================
+
 def main():
 
     start_time = time.time()
 
-    logger.info("=" * 70)
-    logger.info("SMARTPHONE ADDICTION PREDICTION")
-    logger.info("=" * 70)
+    print_header(
+        "SMARTPHONE ADDICTION PREDICTION",
+    )
 
     try:
 
-        # ==========================================================
+        # ==================================================
         # Load Dataset
-        # ==========================================================
+        # ==================================================
 
         logger.info("Loading Dataset...")
 
@@ -38,9 +56,9 @@ def main():
 
         logger.info("Dataset Loaded Successfully")
 
-        # ==========================================================
-        # Exploratory Data Analysis
-        # ==========================================================
+        # ==================================================
+        # EDA
+        # ==================================================
 
         logger.info("Running EDA...")
 
@@ -52,9 +70,9 @@ def main():
 
         logger.info("EDA Completed")
 
-        # ==========================================================
-        # Features & Target
-        # ==========================================================
+        # ==================================================
+        # Features
+        # ==================================================
 
         logger.info("Preparing Features & Target...")
 
@@ -73,37 +91,50 @@ def main():
             ]
         )
 
-        logger.info("Features Prepared Successfully")
+        logger.info(
+            "Features Prepared Successfully"
+        )
 
-        # ==========================================================
+        # ==================================================
         # Feature Engineering
-        # ==========================================================
+        # ==================================================
 
-        logger.info("Creating Features...")
+        logger.info(
+            "Running Feature Engineering..."
+        )
 
         X = create_features(X)
+
         X_test = create_features(X_test)
 
-        logger.info("Feature Engineering Completed")
+        logger.info(
+            "Feature Engineering Completed"
+        )
 
-        # ==========================================================
-        # Train Validation Split
-        # ==========================================================
+        # ==================================================
+        # Split
+        # ==================================================
 
-        logger.info("Splitting Dataset...")
+        logger.info(
+            "Splitting Dataset..."
+        )
 
         X_train, X_valid, y_train, y_valid = split_data(
             X,
             y,
         )
 
-        logger.info("Dataset Split Completed")
+        logger.info(
+            "Dataset Split Completed"
+        )
 
-        # ==========================================================
-        # Data Preprocessing
-        # ==========================================================
+        # ==================================================
+        # Preprocessing
+        # ==================================================
 
-        logger.info("Running Preprocessing...")
+        logger.info(
+            "Running Preprocessing..."
+        )
 
         (
             X_train,
@@ -116,71 +147,126 @@ def main():
             X_test,
         )
 
-        logger.info("Preprocessing Completed")
+        logger.info(
+            "Preprocessing Completed"
+        )
 
-
-
-        # ==========================================================
+        # ==================================================
         # Cross Validation
-        # ==========================================================
+        # ==================================================
 
-        logger.info("Running Cross Validation...")
+        logger.info(
+            "Running Cross Validation..."
+        )
 
         cross_validate_model(
-    
-    X_train,
-    y_train,
-)
-
-        logger.info("Cross Validation Completed")
-
-
-        logger.info("Running Hyperparameter Tuning...")
-
-        model = tune_model(
-    X_train,
-    y_train,
-)
-
-        logger.info("Hyperparameter Tuning Completed")
-
-
-        # ==========================================================
-        # Model Training
-        # ==========================================================
-
-        logger.info("Training Model...")
-
-        model = train_model(
             X_train,
             y_train,
         )
 
-        logger.info("Model Training Completed")
+        logger.info(
+            "Cross Validation Completed"
+        )
 
-        # ==========================================================
+        # ==================================================
+        # Learning Curve
+        # ==================================================
+
+        logger.info(
+            "Generating Learning Curve..."
+        )
+
+        generate_learning_curve(
+            X_train,
+            y_train,
+        )
+
+        logger.info(
+            "Learning Curve Completed"
+        )
+
+        # ==================================================
+        # Model Comparison
+        # ==================================================
+
+        logger.info(
+            "Running Model Comparison..."
+        )
+
+        compare_models(
+            X_train,
+            X_valid,
+            y_train,
+            y_valid,
+        )
+
+        logger.info(
+            "Model Comparison Completed"
+        )
+
+        # ==================================================
+        # Model Training
+        # ==================================================
+
+        logger.info(
+            "Training Final Model..."
+        )
+
+        if ENABLE_HYPERPARAMETER_TUNING:
+
+            logger.info(
+                "Hyperparameter Tuning Enabled"
+            )
+
+            model = tune_model(
+                X_train,
+                y_train,
+            )
+
+        else:
+
+            logger.info(
+                "Hyperparameter Tuning Disabled"
+            )
+
+            model = train_model(
+                X_train,
+                y_train,
+            )
+
+        logger.info(
+            "Final Model Ready"
+        )
+
+        # ==================================================
         # Save Model
-        # ==========================================================
+        # ==================================================
 
-        logger.info("Saving Model...")
+        logger.info(
+            "Saving Model..."
+        )
 
         save_model(
             model,
-            "catboost_model.pkl",
+            MODEL_FILE,
         )
 
         save_preprocessor(
             preprocessor,
-            "preprocessor.pkl",
+            PREPROCESSOR_FILE,
         )
 
-        logger.info("Model Saved Successfully")
+        logger.info(
+            "Model Saved Successfully"
+        )
 
-        # ==========================================================
-        # Model Evaluation
-        # ==========================================================
+        # ==================================================
+        # Evaluation
+        # ==================================================
 
-        logger.info("Evaluating Model...")
+        logger.info(
+            "Evaluating Model..."
+        )
 
         evaluate_model(
             model,
@@ -188,36 +274,46 @@ def main():
             y_valid,
         )
 
-        logger.info("Evaluation Completed")
+        logger.info(
+            "Evaluation Completed"
+        )
 
-        # ==========================================================
+        # ==================================================
         # Feature Importance
-        # ==========================================================
+        # ==================================================
 
-        logger.info("Generating Feature Importance...")
+        logger.info(
+            "Generating Feature Importance..."
+        )
 
         try:
 
-            feature_names = preprocessor.get_feature_names_out()
+            feature_names = (
+                preprocessor.get_feature_names_out()
+            )
 
             plot_feature_importance(
                 model,
                 feature_names,
             )
 
-            logger.info("Feature Importance Saved")
-
         except Exception as e:
 
             logger.warning(
-                f"Feature Importance Skipped: {e}"
+                f"Feature Importance Skipped : {e}"
             )
 
-        # ==========================================================
-        # Generate Submission
-        # ==========================================================
+        logger.info(
+            "Feature Importance Completed"
+        )
 
-        logger.info("Generating Submission...")
+        # ==================================================
+        # Submission
+        # ==================================================
+
+        logger.info(
+            "Generating Submission..."
+        )
 
         make_submission(
             model,
@@ -225,26 +321,38 @@ def main():
             submission,
         )
 
-        logger.info("Submission Saved Successfully")
+        logger.info(
+            "Submission Generated Successfully"
+        )
+
+        print_header(
+            "PROJECT COMPLETED SUCCESSFULLY",
+        )
 
     except Exception as e:
 
         logger.exception(
-            f"Project Failed: {e}"
+            f"Project Failed : {e}"
         )
 
-    end_time = time.time()
+        raise
 
-    execution_time = round(
-        end_time - start_time,
-        2,
-    )
+    finally:
 
-    logger.info("=" * 70)
-    logger.info("PROJECT COMPLETED SUCCESSFULLY")
-    logger.info(f"Execution Time : {execution_time} sec")
-    logger.info("=" * 70)
+        execution_time = round(
+            time.time() - start_time,
+            2,
+        )
 
+        logger.info(
+            f"Execution Time : {execution_time} sec"
+        )
+
+
+# ==========================================================
+# Entry Point
+# ==========================================================
 
 if __name__ == "__main__":
+
     main()

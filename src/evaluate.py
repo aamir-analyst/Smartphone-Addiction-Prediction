@@ -1,7 +1,5 @@
 import os
 
-import matplotlib.pyplot as plt
-
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -10,23 +8,34 @@ from sklearn.metrics import (
     roc_auc_score,
     confusion_matrix,
     classification_report,
-    ConfusionMatrixDisplay,
-    RocCurveDisplay,
-    PrecisionRecallDisplay,
+)
+
+from config.config import (
+    REPORT_DIR,
+    EVALUATION_REPORT_FILE,
 )
 
 from src.logger import logger
 
+from src.utils import (
+    create_directory,
+    save_text,
+    print_header,
+)
+
+from src.visualization import (
+    plot_confusion_matrix,
+    plot_roc_curve,
+)
+
 
 # ==========================================================
-# Output Directories
+# Create Directory
 # ==========================================================
 
-PLOT_DIR = "outputs/plots"
-REPORT_DIR = "outputs/reports"
-
-os.makedirs(PLOT_DIR, exist_ok=True)
-os.makedirs(REPORT_DIR, exist_ok=True)
+create_directory(
+    REPORT_DIR,
+)
 
 
 # ==========================================================
@@ -39,139 +48,202 @@ def evaluate_model(
     y_valid,
 ):
 
-    logger.info("=" * 70)
-    logger.info("MODEL EVALUATION")
-    logger.info("=" * 70)
-
-    predictions = model.predict(X_valid)
-
-    probabilities = model.predict_proba(
-        X_valid
-    )[:, 1]
-
-    accuracy = accuracy_score(
-        y_valid,
-        predictions,
+    print_header(
+        "MODEL EVALUATION",
     )
 
-    precision = precision_score(
-        y_valid,
-        predictions,
-    )
+    try:
 
-    recall = recall_score(
-        y_valid,
-        predictions,
-    )
+        # ==================================================
+        # Prediction
+        # ==================================================
 
-    f1 = f1_score(
-        y_valid,
-        predictions,
-    )
+        predictions = model.predict(
+            X_valid,
+        )
 
-    roc_auc = roc_auc_score(
-        y_valid,
-        probabilities,
-    )
+        probabilities = model.predict_proba(
+            X_valid,
+        )[:, 1]
 
-    cm = confusion_matrix(
-        y_valid,
-        predictions,
-    )
+        # ==================================================
+        # Metrics
+        # ==================================================
 
-    report = classification_report(
-        y_valid,
-        predictions,
-    )
+        accuracy = accuracy_score(
+            y_valid,
+            predictions,
+        )
 
-    logger.info(f"Accuracy  : {accuracy:.5f}")
-    logger.info(f"Precision : {precision:.5f}")
-    logger.info(f"Recall    : {recall:.5f}")
-    logger.info(f"F1 Score  : {f1:.5f}")
-    logger.info(f"ROC-AUC   : {roc_auc:.5f}")
+        precision = precision_score(
+            y_valid,
+            predictions,
+            zero_division=0,
+        )
 
-    print()
-    print(report)
+        recall = recall_score(
+            y_valid,
+            predictions,
+            zero_division=0,
+        )
 
-    # ======================================================
-    # Confusion Matrix
-    # ======================================================
+        f1 = f1_score(
+            y_valid,
+            predictions,
+            zero_division=0,
+        )
 
-    disp = ConfusionMatrixDisplay(
-        confusion_matrix=cm,
-    )
+        roc_auc = roc_auc_score(
+            y_valid,
+            probabilities,
+        )
 
-    disp.plot()
+        logger.info(
+            f"Accuracy  : {accuracy:.5f}"
+        )
 
-    plt.tight_layout()
+        logger.info(
+            f"Precision : {precision:.5f}"
+        )
 
-    plt.savefig(
-        f"{PLOT_DIR}/confusion_matrix.png",
-        dpi=300,
-    )
+        logger.info(
+            f"Recall    : {recall:.5f}"
+        )
 
-    plt.show()
-    plt.close()
+        logger.info(
+            f"F1 Score  : {f1:.5f}"
+        )
 
-    # ======================================================
-    # ROC Curve
-    # ======================================================
+        logger.info(
+            f"ROC-AUC   : {roc_auc:.5f}"
+        )
 
-    RocCurveDisplay.from_predictions(
-        y_valid,
-        probabilities,
-    )
+        # ==================================================
+        # Classification Report
+        # ==================================================
 
-    plt.tight_layout()
+        report = classification_report(
+            y_valid,
+            predictions,
+            zero_division=0,
+        )
 
-    plt.savefig(
-        f"{PLOT_DIR}/roc_curve.png",
-        dpi=300,
-    )
+        logger.info(
+            "\n" + report
+        )
 
-    plt.show()
-    plt.close()
+        # ==================================================
+        # Confusion Matrix
+        # ==================================================
 
-    # ======================================================
-    # Precision Recall Curve
-    # ======================================================
+        cm = confusion_matrix(
+            y_valid,
+            predictions,
+        )
 
-    PrecisionRecallDisplay.from_predictions(
-        y_valid,
-        probabilities,
-    )
+        plot_confusion_matrix(
+            cm,
+            "confusion_matrix.png",
+        )
 
-    plt.tight_layout()
+        logger.info(
+            "Confusion Matrix Saved"
+        )
 
-    plt.savefig(
-        f"{PLOT_DIR}/precision_recall_curve.png",
-        dpi=300,
-    )
+        # ==================================================
+        # ROC Curve
+        # ==================================================
 
-    plt.show()
-    plt.close()
+        plot_roc_curve(
+            y_valid,
+            probabilities,
+            "roc_curve.png",
+        )
 
-    # ======================================================
-    # Save Report
-    # ======================================================
+        logger.info(
+            "ROC Curve Saved"
+        )
 
-    with open(
-        f"{REPORT_DIR}/evaluation_report.txt",
-        "w",
-        encoding="utf-8",
-    ) as f:
+        # ==================================================
+        # Save Report
+        # ==================================================
 
-        f.write("=" * 70 + "\n")
-        f.write("MODEL EVALUATION REPORT\n")
-        f.write("=" * 70 + "\n\n")
+        report_text = ""
 
-        f.write(f"Accuracy  : {accuracy:.5f}\n")
-        f.write(f"Precision : {precision:.5f}\n")
-        f.write(f"Recall    : {recall:.5f}\n")
-        f.write(f"F1 Score  : {f1:.5f}\n")
-        f.write(f"ROC-AUC   : {roc_auc:.5f}\n\n")
+        report_text += "=" * 70 + "\n"
+        report_text += "MODEL EVALUATION REPORT\n"
+        report_text += "=" * 70 + "\n\n"
 
-        f.write("Classification Report\n\n")
-        f.write(report)
+        report_text += (
+            f"Accuracy  : {accuracy:.5f}\n"
+        )
 
-    logger.info("Evaluation Report Saved")
+        report_text += (
+            f"Precision : {precision:.5f}\n"
+        )
+
+        report_text += (
+            f"Recall    : {recall:.5f}\n"
+        )
+
+        report_text += (
+            f"F1 Score  : {f1:.5f}\n"
+        )
+
+        report_text += (
+            f"ROC-AUC   : {roc_auc:.5f}\n\n"
+        )
+
+        report_text += "Classification Report\n\n"
+
+        report_text += report
+
+        report_path = os.path.join(
+
+            REPORT_DIR,
+
+            EVALUATION_REPORT_FILE,
+
+        )
+
+        save_text(
+
+            report_text,
+
+            report_path,
+
+        )
+
+        logger.info(
+            "Evaluation Report Saved"
+        )
+
+        logger.info(
+            "Model Evaluation Completed Successfully"
+        )
+
+        # ==================================================
+        # Return Metrics
+        # ==================================================
+
+        return {
+
+            "accuracy": accuracy,
+
+            "precision": precision,
+
+            "recall": recall,
+
+            "f1_score": f1,
+
+            "roc_auc": roc_auc,
+
+        }
+
+    except Exception as e:
+
+        logger.exception(
+            f"Model Evaluation Failed : {e}"
+        )
+
+        raise

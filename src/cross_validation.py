@@ -1,3 +1,5 @@
+import numpy as np
+
 from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import (
     accuracy_score,
@@ -5,8 +7,18 @@ from sklearn.metrics import (
     f1_score,
 )
 
-from config.config import RANDOM_STATE
+from config.config import (
+    RANDOM_STATE,
+    CV_FOLDS,
+    REPORT_DIR,
+)
+
+from src.logger import logger
 from src.train_model import get_model
+from src.utils import (
+    print_header,
+    save_text,
+)
 
 
 # ==========================================================
@@ -16,112 +28,165 @@ from src.train_model import get_model
 def cross_validate_model(
     X,
     y,
-    n_splits=5,
 ):
 
-    print("=" * 70)
-    print("CROSS VALIDATION")
-    print("=" * 70)
-
-    cv = StratifiedKFold(
-        n_splits=n_splits,
-        shuffle=True,
-        random_state=RANDOM_STATE,
+    print_header(
+        "CROSS VALIDATION"
     )
 
-    accuracy_scores = []
-    roc_auc_scores = []
-    f1_scores = []
+    try:
 
-    for fold, (train_index, valid_index) in enumerate(
-        cv.split(X, y),
-        start=1,
-    ):
+        cv = StratifiedKFold(
 
-        print(f"\nFold {fold}")
+            n_splits=CV_FOLDS,
 
-        # ======================================================
-        # Split
-        # ======================================================
+            shuffle=True,
 
-        X_train = X[train_index]
-        X_valid = X[valid_index]
+            random_state=RANDOM_STATE,
 
-        y_train = y.iloc[train_index]
-        y_valid = y.iloc[valid_index]
-
-        # ======================================================
-        # Fresh Model
-        # ======================================================
-
-        model = get_model()
-
-        model.fit(
-            X_train,
-            y_train,
         )
 
-        # ======================================================
-        # Prediction
-        # ======================================================
+        accuracy_scores = []
+        roc_auc_scores = []
+        f1_scores = []
 
-        predictions = model.predict(
-            X_valid
+        for fold, (train_index, valid_index) in enumerate(
+
+            cv.split(X, y),
+
+            start=1,
+
+        ):
+
+            logger.info(f"Fold {fold}")
+
+            X_train = X[train_index]
+            X_valid = X[valid_index]
+
+            y_train = y.iloc[train_index]
+            y_valid = y.iloc[valid_index]
+
+            model = get_model()
+
+            model.fit(
+                X_train,
+                y_train,
+            )
+
+            predictions = model.predict(
+                X_valid,
+            )
+
+            probabilities = model.predict_proba(
+                X_valid,
+            )[:, 1]
+
+            accuracy = accuracy_score(
+                y_valid,
+                predictions,
+            )
+
+            roc_auc = roc_auc_score(
+                y_valid,
+                probabilities,
+            )
+
+            f1 = f1_score(
+                y_valid,
+                predictions,
+            )
+
+            accuracy_scores.append(
+                accuracy,
+            )
+
+            roc_auc_scores.append(
+                roc_auc,
+            )
+
+            f1_scores.append(
+                f1,
+            )
+
+            logger.info(
+                f"Accuracy : {accuracy:.5f}"
+            )
+
+            logger.info(
+                f"ROC-AUC  : {roc_auc:.5f}"
+            )
+
+            logger.info(
+                f"F1 Score : {f1:.5f}"
+            )
+
+        mean_accuracy = np.mean(
+            accuracy_scores,
         )
 
-        probabilities = model.predict_proba(
-            X_valid
-        )[:, 1]
-
-        # ======================================================
-        # Metrics
-        # ======================================================
-
-        accuracy = accuracy_score(
-            y_valid,
-            predictions,
+        mean_auc = np.mean(
+            roc_auc_scores,
         )
 
-        roc_auc = roc_auc_score(
-            y_valid,
-            probabilities,
+        mean_f1 = np.mean(
+            f1_scores,
         )
 
-        f1 = f1_score(
-            y_valid,
-            predictions,
+        logger.info("=" * 70)
+
+        logger.info("CROSS VALIDATION SUMMARY")
+
+        logger.info("=" * 70)
+
+        logger.info(
+            f"Mean Accuracy : {mean_accuracy:.5f}"
         )
 
-        accuracy_scores.append(
-            accuracy
+        logger.info(
+            f"Mean ROC-AUC  : {mean_auc:.5f}"
         )
 
-        roc_auc_scores.append(
-            roc_auc
+        logger.info(
+            f"Mean F1 Score : {mean_f1:.5f}"
         )
 
-        f1_scores.append(
-            f1
+        report = ""
+
+        report += "=" * 70 + "\n"
+
+        report += "CROSS VALIDATION REPORT\n"
+
+        report += "=" * 70 + "\n\n"
+
+        report += f"Mean Accuracy : {mean_accuracy:.5f}\n"
+
+        report += f"Mean ROC-AUC  : {mean_auc:.5f}\n"
+
+        report += f"Mean F1 Score : {mean_f1:.5f}\n"
+
+        save_text(
+            report,
+            f"{REPORT_DIR}/cross_validation.txt",
         )
 
-        print(f"Accuracy : {accuracy:.4f}")
-        print(f"ROC-AUC  : {roc_auc:.4f}")
-        print(f"F1 Score : {f1:.4f}")
+        logger.info(
+            "Cross Validation Report Saved"
+        )
 
-    print("\n" + "=" * 70)
-    print("CROSS VALIDATION SUMMARY")
-    print("=" * 70)
+        return {
 
-    print(
-        f"Mean Accuracy : {sum(accuracy_scores)/len(accuracy_scores):.4f}"
-    )
+            "accuracy": mean_accuracy,
 
-    print(
-        f"Mean ROC-AUC  : {sum(roc_auc_scores)/len(roc_auc_scores):.4f}"
-    )
+            "roc_auc": mean_auc,
 
-    print(
-        f"Mean F1 Score : {sum(f1_scores)/len(f1_scores):.4f}"
-    )
+            "f1_score": mean_f1,
 
-    print("=" * 70)
+        }
+
+    except Exception as e:
+
+        logger.exception(
+            f"Cross Validation Failed : {e}"
+        )
+
+        raise

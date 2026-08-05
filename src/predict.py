@@ -1,19 +1,33 @@
 import os
 
-import pandas as pd
+from config.config import (
+    SUBMISSION_DIR,
+    REPORT_DIR,
+    SUBMISSION_FILE,
+    SUBMISSION_REPORT_FILE,
+)
 
 from src.logger import logger
 
+from src.utils import (
+    create_directory,
+    save_dataframe,
+    save_text,
+    print_header,
+)
+
 
 # ==========================================================
-# Output Directory
+# Create Directories
 # ==========================================================
 
-SUBMISSION_DIR = "outputs/submissions"
-REPORT_DIR = "outputs/reports"
+create_directory(
+    SUBMISSION_DIR,
+)
 
-os.makedirs(SUBMISSION_DIR, exist_ok=True)
-os.makedirs(REPORT_DIR, exist_ok=True)
+create_directory(
+    REPORT_DIR,
+)
 
 
 # ==========================================================
@@ -26,101 +40,150 @@ def make_submission(
     submission,
 ):
 
-    logger.info("=" * 70)
-    logger.info("GENERATING SUBMISSION")
-    logger.info("=" * 70)
-
-    # ------------------------------------------------------
-    # Prediction
-    # ------------------------------------------------------
-
-    predictions = model.predict(X_test)
-
-    submission["addicted_label"] = predictions
-
-    # ------------------------------------------------------
-    # Validation
-    # ------------------------------------------------------
-
-    duplicate_ids = submission["id"].duplicated().sum()
-
-    missing_predictions = submission[
-        "addicted_label"
-    ].isnull().sum()
-
-    prediction_distribution = (
-        submission["addicted_label"]
-        .value_counts()
-        .sort_index()
+    print_header(
+        "GENERATING SUBMISSION",
     )
 
-    logger.info(
-        f"Duplicate IDs : {duplicate_ids}"
-    )
+    try:
 
-    logger.info(
-        f"Missing Predictions : {missing_predictions}"
-    )
+        # ==================================================
+        # Prediction
+        # ==================================================
 
-    logger.info("Prediction Distribution")
+        predictions = model.predict(
+            X_test,
+        )
 
-    logger.info(
-        f"\n{prediction_distribution}"
-    )
+        submission = submission.copy()
 
-    # ------------------------------------------------------
-    # Save Submission
-    # ------------------------------------------------------
+        submission["addicted_label"] = predictions
 
-    submission_path = (
-        f"{SUBMISSION_DIR}/submission.csv"
-    )
+        # ==================================================
+        # Validation
+        # ==================================================
 
-    submission.to_csv(
-        submission_path,
-        index=False,
-    )
+        duplicate_ids = submission[
+            "id"
+        ].duplicated().sum()
 
-    logger.info(
-        f"Submission Saved : {submission_path}"
-    )
+        missing_predictions = submission[
+            "addicted_label"
+        ].isnull().sum()
 
-    # ------------------------------------------------------
-    # Save Report
-    # ------------------------------------------------------
+        prediction_distribution = (
 
-    report_path = (
-        f"{REPORT_DIR}/submission_report.txt"
-    )
+            submission["addicted_label"]
 
-    with open(
-        report_path,
-        "w",
-        encoding="utf-8",
-    ) as f:
+            .value_counts()
 
-        f.write("=" * 70 + "\n")
-        f.write("SUBMISSION REPORT\n")
-        f.write("=" * 70 + "\n\n")
+            .sort_index()
 
-        f.write(
+        )
+
+        logger.info(
+            f"Rows : {len(submission)}"
+        )
+
+        logger.info(
+            f"Duplicate IDs : {duplicate_ids}"
+        )
+
+        logger.info(
+            f"Missing Predictions : {missing_predictions}"
+        )
+
+        logger.info(
+            "\nPrediction Distribution\n"
+        )
+
+        logger.info(
+            f"\n{prediction_distribution}"
+        )
+
+        # ==================================================
+        # Save Submission
+        # ==================================================
+
+        submission_path = os.path.join(
+
+            SUBMISSION_DIR,
+
+            SUBMISSION_FILE,
+
+        )
+
+        save_dataframe(
+
+            submission,
+
+            submission_path,
+
+        )
+
+        logger.info(
+            f"Submission Saved : {submission_path}"
+        )
+
+        # ==================================================
+        # Report
+        # ==================================================
+
+        report = ""
+
+        report += "=" * 70 + "\n"
+
+        report += "SUBMISSION REPORT\n"
+
+        report += "=" * 70 + "\n\n"
+
+        report += (
             f"Rows : {len(submission)}\n"
         )
 
-        f.write(
+        report += (
             f"Duplicate IDs : {duplicate_ids}\n"
         )
 
-        f.write(
+        report += (
             f"Missing Predictions : {missing_predictions}\n\n"
         )
 
-        f.write("Prediction Distribution\n\n")
-
-        f.write(
-            prediction_distribution.to_string()
+        report += (
+            "Prediction Distribution\n\n"
         )
 
-    logger.info(
-        "Submission Report Saved"
-    )
+        report += prediction_distribution.to_string()
+
+        report_path = os.path.join(
+
+            REPORT_DIR,
+
+            SUBMISSION_REPORT_FILE,
+
+        )
+
+        save_text(
+
+            report,
+
+            report_path,
+
+        )
+
+        logger.info(
+            "Submission Report Saved"
+        )
+
+        logger.info(
+            "Submission Generated Successfully"
+        )
+
+        return submission
+
+    except Exception as e:
+
+        logger.exception(
+            f"Submission Generation Failed : {e}"
+        )
+
+        raise

@@ -1,18 +1,32 @@
 import os
 
 import pandas as pd
-import matplotlib.pyplot as plt
+
+from config.config import (
+    REPORT_DIR,
+    FEATURE_IMPORTANCE_FILE,
+)
+
+from src.logger import logger
+
+from src.utils import (
+    create_directory,
+    save_dataframe,
+    print_header,
+)
+
+from src.visualization import (
+    plot_horizontal_bar_chart,
+)
 
 
 # ==========================================================
-# Output Directories
+# Create Directory
 # ==========================================================
 
-PLOT_DIR = "outputs/plots"
-REPORT_DIR = "outputs/reports"
-
-os.makedirs(PLOT_DIR, exist_ok=True)
-os.makedirs(REPORT_DIR, exist_ok=True)
+create_directory(
+    REPORT_DIR,
+)
 
 
 # ==========================================================
@@ -24,107 +38,118 @@ def plot_feature_importance(
     feature_names,
 ):
 
-    print("=" * 70)
-    print("FEATURE IMPORTANCE")
-    print("=" * 70)
-
-    # ------------------------------------------------------
-    # Check Model Support
-    # ------------------------------------------------------
-
-    if not hasattr(model, "feature_importances_"):
-
-        print("Current model does not support feature importance.")
-
-        return
-
-    # ------------------------------------------------------
-    # Create DataFrame
-    # ------------------------------------------------------
-
-    importance = pd.DataFrame({
-
-        "Feature": feature_names,
-
-        "Importance": model.feature_importances_,
-
-    })
-
-    # ------------------------------------------------------
-    # Sort Features
-    # ------------------------------------------------------
-
-    importance = importance.sort_values(
-
-        by="Importance",
-
-        ascending=False,
-
-    ).reset_index(drop=True)
-
-    # ------------------------------------------------------
-    # Print Table
-    # ------------------------------------------------------
-
-    print(importance)
-
-    # ------------------------------------------------------
-    # Save CSV
-    # ------------------------------------------------------
-
-    importance.to_csv(
-
-        f"{REPORT_DIR}/feature_importance.csv",
-
-        index=False,
-
+    print_header(
+        "FEATURE IMPORTANCE",
     )
 
-    # ------------------------------------------------------
-    # Plot Top 20 Features
-    # ------------------------------------------------------
+    try:
 
-    top_features = importance.head(20)
+        # ==================================================
+        # Check Feature Importance Support
+        # ==================================================
 
-    plt.figure(figsize=(10, 8))
+        if not hasattr(
+            model,
+            "feature_importances_",
+        ):
 
-    plt.barh(
+            logger.warning(
+                "Selected model does not support feature importance."
+            )
 
-        top_features["Feature"],
+            return None
 
-        top_features["Importance"],
+        # ==================================================
+        # Create DataFrame
+        # ==================================================
 
-    )
+        importance = pd.DataFrame(
 
-    plt.gca().invert_yaxis()
+            {
 
-    plt.title("Top 20 Feature Importance")
+                "Feature": feature_names,
 
-    plt.xlabel("Importance")
+                "Importance": model.feature_importances_,
 
-    plt.ylabel("Feature")
+            }
 
-    plt.tight_layout()
+        )
 
-    plt.savefig(
+        importance = importance.sort_values(
 
-        f"{PLOT_DIR}/feature_importance.png",
+            by="Importance",
 
-        dpi=300,
+            ascending=False,
 
-    )
+        ).reset_index(
 
-    plt.show()
+            drop=True,
 
-    # ------------------------------------------------------
-    # Success Message
-    # ------------------------------------------------------
+        )
 
-    print()
+        logger.info(
+            "\n%s",
+            importance,
+        )
 
-    print("=" * 70)
-    print("Feature Importance Saved Successfully")
-    print("=" * 70)
+        # ==================================================
+        # Save CSV
+        # ==================================================
 
-    print(f"CSV  : {REPORT_DIR}/feature_importance.csv")
-    print(f"Plot : {PLOT_DIR}/feature_importance.png")
+        csv_path = os.path.join(
+
+            REPORT_DIR,
+
+            FEATURE_IMPORTANCE_FILE,
+
+        )
+
+        save_dataframe(
+
+            importance,
+
+            csv_path,
+
+        )
+
+        logger.info(
+            f"Feature Importance CSV Saved : {csv_path}"
+        )
+
+        # ==================================================
+        # Plot
+        # ==================================================
+
+        plot_horizontal_bar_chart(
+
+            x=importance["Importance"],
+
+            y=importance["Feature"],
+
+            title="Feature Importance",
+
+            xlabel="Importance",
+
+            ylabel="Features",
+
+            filename="feature_importance.png",
+
+        )
+
+        logger.info(
+            "Feature Importance Plot Saved"
+        )
+
+        logger.info(
+            "Feature Importance Completed Successfully"
+        )
+
+        return importance
+
+    except Exception as e:
+
+        logger.exception(
+            f"Feature Importance Failed : {e}"
+        )
+
+        raise
