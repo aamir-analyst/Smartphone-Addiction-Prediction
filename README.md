@@ -1,125 +1,180 @@
-<div align="center">
+<p align="center">
+  <img src="assets/banner.png" alt="Smartphone Addiction Prediction Banner" width="100%">
+</p>
 
-# 📱 Smartphone Addiction Prediction
+<h1 align="center">
+📱 Smartphone Addiction Prediction
+</h1>
 
-### 🚀 End-to-End Machine Learning Pipeline for Smartphone Addiction Classification
+<p align="center">
+An End-to-End Machine Learning Pipeline for Predicting Smartphone Addiction using CatBoost, Feature Engineering, Cross Validation, and Automated Reporting.
+</p>
 
 <p align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue?style=for-the-badge&logo=python)
+<img src="https://img.shields.io/badge/Python-3.13+-blue?style=for-the-badge&logo=python">
 
-![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML-orange?style=for-the-badge&logo=scikitlearn)
+<img src="https://img.shields.io/badge/CatBoost-ML-yellow?style=for-the-badge">
 
-![CatBoost](https://img.shields.io/badge/CatBoost-Classifier-yellow?style=for-the-badge)
+<img src="https://img.shields.io/badge/scikit--learn-Machine%20Learning-orange?style=for-the-badge">
 
-![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?style=for-the-badge&logo=pandas)
+<img src="https://img.shields.io/badge/Pandas-Data%20Analysis-purple?style=for-the-badge">
 
-![NumPy](https://img.shields.io/badge/NumPy-Numerical-blue?style=for-the-badge&logo=numpy)
+<img src="https://img.shields.io/badge/NumPy-Numerical%20Computing-blue?style=for-the-badge">
 
-![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualization-green?style=for-the-badge)
+<img src="https://img.shields.io/badge/Matplotlib-Visualization-red?style=for-the-badge">
 
-![License](https://img.shields.io/badge/License-MIT-success?style=for-the-badge)
+<img src="https://img.shields.io/badge/Seaborn-EDA-success?style=for-the-badge">
+
+<img src="https://img.shields.io/badge/Kaggle-Competition-20BEFF?style=for-the-badge&logo=kaggle">
+
+<img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge">
 
 </p>
 
-An industry-level Machine Learning project that predicts whether a user is addicted to smartphones based on behavioral and usage patterns.
+---
 
-Designed with a complete production-style pipeline including data preprocessing, feature engineering, exploratory data analysis (EDA), model comparison, cross-validation, hyperparameter tuning, model evaluation, visualization, and Kaggle-ready submission generation.
+# 📖 About The Project
+
+Smartphone addiction has become one of the biggest digital lifestyle challenges in recent years. Excessive smartphone usage can negatively impact productivity, mental health, sleep quality, and overall well-being.
+
+This project presents a complete **Machine Learning Pipeline** capable of predicting whether a person is addicted to smartphones based on behavioral and lifestyle-related features.
+
+The project was developed as part of the **Kaggle Playground Series Season 6 Episode 8** competition and follows an industry-standard modular architecture.
+
+Instead of building only a prediction model, this project implements an end-to-end workflow including:
+
+- Exploratory Data Analysis (EDA)
+- Data Cleaning
+- Feature Engineering
+- Missing Value Handling
+- Model Training
+- Cross Validation
+- Hyperparameter Tuning
+- Model Comparison
+- Learning Curve Analysis
+- Model Evaluation
+- Feature Importance Analysis
+- Submission File Generation
+- Automated Reports
+- Logging System
+
+The complete pipeline is reusable, modular, scalable, and follows best practices commonly used in real-world Machine Learning projects.
 
 ---
 
-## ⭐ Project Highlights
+# 🎯 Problem Statement
 
-✔ Industry-Level Project Structure
+The objective of this project is to predict whether a user is addicted to smartphones using demographic, behavioral, and smartphone usage features.
 
-✔ Modular Python Codebase
+The prediction target is:
 
-✔ Complete Exploratory Data Analysis (EDA)
+```
+addicted_label
+```
 
-✔ Advanced Feature Engineering
+Where:
 
-✔ Data Preprocessing Pipeline
+| Label | Meaning |
+|--------|----------|
+| 0 | Not Addicted |
+| 1 | Addicted |
 
-✔ Multiple Machine Learning Models
+---
+
+# 🏆 Kaggle Competition
+
+**Competition**
+
+Predicting Smartphone Addiction
+
+**Platform**
+
+Kaggle Playground Series
+
+**Season**
+
+Season 6 Episode 8
+
+**Evaluation Metric**
+
+ROC-AUC Score
+
+---
+
+# ✨ Project Highlights
+
+✔ End-to-End Machine Learning Pipeline
+
+✔ Industry Standard Folder Structure
+
+✔ Modular Code Architecture
+
+✔ Automated Logging
+
+✔ Automated Reports
+
+✔ Feature Engineering
+
+✔ Missing Value Handling
 
 ✔ Cross Validation
 
-✔ Learning Curve Analysis
-
-✔ Model Comparison
+✔ Learning Curve
 
 ✔ Hyperparameter Tuning
 
-✔ Feature Importance Analysis
+✔ Model Comparison
 
-✔ Professional Logging System
+✔ Feature Importance
 
-✔ Automatic Report Generation
+✔ ROC Curve
 
-✔ Visualization Module
+✔ Confusion Matrix
+
+✔ Submission Generator
 
 ✔ Model Saving & Loading
 
-✔ Kaggle Submission Generator
-
-✔ GitHub Portfolio Ready
+✔ Production Ready Code Structure
 
 ---
 
-# 📖 Table of Contents
+# 🚀 Key Features
 
-- Project Overview
-- Features
-- Dataset
-- Project Structure
-- Machine Learning Pipeline
-- Feature Engineering
-- Models Used
-- Installation
-- Usage
-- Results
-- Generated Outputs
-- Future Improvements
-- Author
-
----
-
-# 📌 Project Overview
-
-Smartphone addiction has become a growing concern due to excessive screen time, social media usage, gaming, and notification overload.
-
-The objective of this project is to build an intelligent machine learning system capable of predicting whether a user is addicted to smartphones using behavioral features collected from the dataset.
-
-The project follows an end-to-end machine learning workflow similar to production environments used in real-world data science projects.
-
----
-
-# ✨ Features
-
-## 📊 Exploratory Data Analysis
+### 📊 Exploratory Data Analysis
 
 - Dataset Overview
 - Missing Value Analysis
 - Duplicate Analysis
 - Target Distribution
+- Correlation Analysis
 - Numerical Statistics
-- Correlation Matrix
-- Histograms
-- Boxplots
-- Target vs Features
 - Outlier Detection
 - Skewness Analysis
+- Automatic Report Generation
 
 ---
 
-## ⚙️ Feature Engineering
+### ⚙ Data Preprocessing
 
-Custom engineered features include:
+- Mean Imputation
+- Median Imputation
+- Categorical Imputation
+- One Hot Encoding
+- Column Transformer
+- Scikit-Learn Pipelines
+
+---
+
+### 🧠 Feature Engineering
+
+The project creates multiple custom features including:
 
 - Entertainment Hours
 - Productive Hours
 - Weekend Difference
-- Social Media Ratio
+- Social Ratio
 - Gaming Ratio
 - Notification Ratio
 - Sleep Deficit
@@ -132,9 +187,9 @@ Custom engineered features include:
 
 ---
 
-## 🤖 Machine Learning
+### 🤖 Machine Learning
 
-The project supports multiple models.
+Implemented Models:
 
 - Logistic Regression
 - Decision Tree
@@ -142,51 +197,47 @@ The project supports multiple models.
 - Extra Trees
 - CatBoost Classifier
 
-Automatic model comparison identifies the best-performing model.
-
 ---
 
-## 📈 Evaluation
-
-Performance is evaluated using
+### 📈 Evaluation
 
 - Accuracy
 - Precision
 - Recall
 - F1 Score
-- ROC-AUC Score
-
-The project also generates
-
+- ROC-AUC
 - Confusion Matrix
 - ROC Curve
 - Learning Curve
-- Feature Importance Plot
+- Feature Importance
 
 ---
 
-## 📂 Reports Generated
+### 📁 Outputs
 
-After every execution the project automatically generates
+The project automatically generates:
 
-- EDA Report
+- Trained Model
+- Preprocessor
 - Evaluation Report
-- Feature Importance CSV
 - Learning Curve Report
-- Model Comparison CSV
+- Model Comparison Report
+- Feature Importance Report
 - Submission Report
-
----
-
-## 💾 Model Persistence
-
-The trained model and preprocessing pipeline are automatically saved using Joblib.
----
+- Submission CSV
+- Visualization Plots
 
 # 📂 Project Structure
 
 ```text
-Smartphone-Addiction-Prediction/
+Smartphone-Addiction-Prediction
+│
+├── assets/
+│   ├── banner.png
+│   ├── confusion_matrix.png
+│   ├── feature_importance.png
+│   ├── learning_curve.png
+│   └── roc_curve.png
 │
 ├── config/
 │   └── config.py
@@ -228,95 +279,14 @@ Smartphone-Addiction-Prediction/
 │
 ├── main.py
 ├── requirements.txt
+├── LICENSE
 ├── README.md
 └── .gitignore
 ```
 
 ---
 
-# 🏗 Project Architecture
-
-```
-                     Dataset
-                        │
-                        ▼
-               Data Loading Module
-                        │
-                        ▼
-             Exploratory Data Analysis
-                        │
-                        ▼
-             Feature Engineering Module
-                        │
-                        ▼
-             Train Validation Split
-                        │
-                        ▼
-                Data Preprocessing
-                        │
-                        ▼
-               Cross Validation
-                        │
-                        ▼
-              Learning Curve Analysis
-                        │
-                        ▼
-              Model Comparison Module
-                        │
-                        ▼
-          Hyperparameter Optimization
-                        │
-                        ▼
-                Final Model Training
-                        │
-                        ▼
-                 Model Evaluation
-                        │
-                        ▼
-            Feature Importance Analysis
-                        │
-                        ▼
-           Save Model & Preprocessor
-                        │
-                        ▼
-          Generate Kaggle Submission
-```
-
----
-
-# 📊 Dataset Information
-
-The dataset consists of smartphone usage behavior collected from users.
-
-## Input Features
-
-| Feature | Description |
-|----------|-------------|
-| age | Age of user |
-| gender | Gender |
-| daily_screen_time_hours | Daily screen time |
-| social_media_hours | Social media usage |
-| gaming_hours | Gaming duration |
-| work_study_hours | Productive hours |
-| sleep_hours | Sleeping hours |
-| notifications_per_day | Notifications received |
-| app_opens_per_day | App open frequency |
-| weekend_screen_time | Weekend screen time |
-| stress_level | Stress level |
-| academic_work_impact | Academic impact |
-
----
-
-## Target Variable
-
-| Label | Meaning |
-|--------|----------|
-| 0 | Not Addicted |
-| 1 | Smartphone Addicted |
-
----
-
-# ⚙ Installation
+# ⚙️ Installation
 
 Clone the repository
 
@@ -324,41 +294,33 @@ Clone the repository
 git clone https://github.com/aamir-analyst/Smartphone-Addiction-Prediction.git
 ```
 
-Move into project
+Move into the project directory
 
 ```bash
 cd Smartphone-Addiction-Prediction
 ```
 
-Create Virtual Environment
-
-Windows
+Create a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-Linux / macOS
+Activate the virtual environment
 
-```bash
-python3 -m venv venv
-```
-
-Activate Environment
-
-Windows
+### Windows
 
 ```bash
 venv\Scripts\activate
 ```
 
-Linux / macOS
+### Linux / macOS
 
 ```bash
 source venv/bin/activate
 ```
 
-Install dependencies
+Install all dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -366,107 +328,186 @@ pip install -r requirements.txt
 
 ---
 
-# ▶ Run Project
+# 🚀 Quick Start
 
-Simply execute
+Run the complete pipeline using:
 
 ```bash
 python main.py
 ```
 
-The project automatically performs
+The pipeline automatically performs:
 
-- Dataset Loading
-- EDA
-- Feature Engineering
-- Data Preprocessing
-- Cross Validation
-- Learning Curve
-- Model Comparison
-- Hyperparameter Tuning (Optional)
-- Model Training
-- Evaluation
-- Feature Importance
-- Save Model
-- Generate Submission
+✔ Dataset Loading
+
+✔ Exploratory Data Analysis
+
+✔ Feature Engineering
+
+✔ Train / Validation Split
+
+✔ Data Preprocessing
+
+✔ Cross Validation
+
+✔ Learning Curve Generation
+
+✔ Model Comparison
+
+✔ Hyperparameter Tuning (Optional)
+
+✔ Final Model Training
+
+✔ Model Evaluation
+
+✔ Feature Importance Analysis
+
+✔ Submission File Generation
+
+✔ Model Saving
+
+✔ Report Generation
 
 ---
 
-# ⚙ Configuration
+# 🧠 Machine Learning Pipeline
 
-All project settings can be modified from
+```
+             Dataset
+                 │
+                 ▼
+        Exploratory Data Analysis
+                 │
+                 ▼
+         Feature Engineering
+                 │
+                 ▼
+         Train / Validation Split
+                 │
+                 ▼
+          Data Preprocessing
+                 │
+                 ▼
+          Cross Validation
+                 │
+                 ▼
+        Model Comparison
+                 │
+                 ▼
+     Hyperparameter Tuning
+                 │
+                 ▼
+        Final Model Training
+                 │
+                 ▼
+          Model Evaluation
+                 │
+                 ▼
+       Feature Importance
+                 │
+                 ▼
+        Submission Generation
+```
+
+---
+
+# 📊 Dataset Information
+
+The dataset contains demographic and smartphone usage behavior collected for binary classification.
+
+## Training Dataset
+
+| Attribute | Value |
+|-----------|-------|
+| Rows | 691,369 |
+| Columns | 14 |
+
+---
+
+## Test Dataset
+
+| Attribute | Value |
+|-----------|-------|
+| Rows | 296,302 |
+| Columns | 13 |
+
+---
+
+## Target Variable
 
 ```text
-config/config.py
+addicted_label
 ```
 
-Available configuration options include
-
-- Model Selection
-- CatBoost Parameters
-- Random Seed
-- Cross Validation Folds
-- Hyperparameter Tuning
-- Output Paths
-- File Names
+| Value | Meaning |
+|-------|----------|
+| 0 | Not Addicted |
+| 1 | Addicted |
 
 ---
 
-# 📦 Requirements
+# 📋 Features Used
 
-Core libraries used
+The model uses the following features:
 
-- Python 3.10+
-- NumPy
-- Pandas
-- Scikit-Learn
-- CatBoost
-- Matplotlib
-- Seaborn
-- Joblib
+- Age
+- Daily Screen Time
+- Social Media Hours
+- Gaming Hours
+- Work / Study Hours
+- Sleep Hours
+- Notifications Per Day
+- App Opens Per Day
+- Weekend Screen Time
+- Gender
+- Stress Level
+- Academic Work Impact
 
-Install using
+Additionally, several engineered features are created to improve predictive performance.
 
-```bash
-pip install -r requirements.txt
-```
+---
+
+# ⚡ Feature Engineering
+
+The project automatically creates multiple derived features such as:
+
+| Feature | Description |
+|----------|-------------|
+| Entertainment Hours | Social Media + Gaming Hours |
+| Productive Hours | Sleep + Work Hours |
+| Weekend Difference | Weekend Screen Time − Daily Screen Time |
+| Social Ratio | Social Media / Screen Time |
+| Gaming Ratio | Gaming / Screen Time |
+| Notification Ratio | Notifications / App Opens |
+| Sleep Deficit | 24 − Sleep Hours |
+| Screen Time Ratio | Weekend / Daily Screen Time |
+| Productivity Ratio | Work Hours / Screen Time |
+| Entertainment Ratio | Entertainment / Screen Time |
+| Sleep Efficiency | Sleep / Screen Time |
+| Notifications Per Hour | Notifications / Screen Time |
+| App Opens Per Hour | App Opens / Screen Time |
 
 ---
 
-# 🧩 Main Components
+# 🔄 Data Preprocessing
 
-| Module | Purpose |
-|---------|---------|
-| data_loader.py | Load dataset |
-| eda.py | Exploratory Data Analysis |
-| feature_engineering.py | Create new features |
-| preprocessing.py | Missing value handling & encoding |
-| train_model.py | Model training |
-| evaluate.py | Model evaluation |
-| visualization.py | Generate plots |
-| predict.py | Submission generation |
-| model_saver.py | Save & load models |
-| utils.py | Common utility functions |
-| logger.py | Logging configuration |
+The preprocessing pipeline performs:
 
----
+- Mean Imputation
+- Median Imputation
+- Most Frequent Imputation
+- One-Hot Encoding
+- Column Transformation
+- Scikit-Learn Pipeline Integration
+
+The same preprocessing pipeline is reused during inference to ensure consistency.
 
 # 📊 Model Performance
 
-After comparing multiple machine learning models, **CatBoost Classifier** achieved the best overall performance on the validation dataset.
-
-## 🏆 Best Model
-
-| Model | ROC-AUC |
-|-------|--------:|
-| **CatBoost Classifier** | **0.95401** |
-
----
-
-# 📈 Final Evaluation Metrics
+The CatBoost Classifier achieved excellent performance on the validation dataset.
 
 | Metric | Score |
-|---------|------:|
+|----------|---------:|
 | Accuracy | **88.85%** |
 | Precision | **91.38%** |
 | Recall | **93.07%** |
@@ -475,98 +516,116 @@ After comparing multiple machine learning models, **CatBoost Classifier** achiev
 
 ---
 
-# 📋 Classification Report
+# 🏆 Model Comparison
 
-| Class | Precision | Recall | F1-Score |
-|-------|----------:|-------:|---------:|
-| Not Addicted (0) | 0.82 | 0.79 | 0.80 |
-| Addicted (1) | 0.91 | 0.93 | 0.92 |
+Multiple Machine Learning algorithms were evaluated before selecting the final model.
 
-Overall Accuracy
+| Model | Accuracy | ROC-AUC |
+|--------|---------:|---------:|
+| Logistic Regression | 83.97% | 0.91405 |
+| Decision Tree | 85.94% | 0.93213 |
+| Random Forest | 86.57% | 0.93868 |
+| Extra Trees | 85.30% | 0.93004 |
+| 🥇 CatBoost | **88.85%** | **0.95401** |
 
-```
-0.88853
-```
-
-Validation Samples
-
-```
-138,274
-```
-
----
-
-# 🏆 Models Compared
-
-The project automatically trains and compares multiple machine learning algorithms.
-
-| Model | Description |
-|---------|------------|
-| Logistic Regression | Linear baseline classifier |
-| Decision Tree | Tree-based model |
-| Random Forest | Ensemble bagging model |
-| Extra Trees | Extremely randomized trees |
-| CatBoost | Gradient Boosting (Best Model) |
-
-The best model is selected automatically based on the **ROC-AUC Score**.
+The **CatBoost Classifier** achieved the highest ROC-AUC score and was selected as the final model.
 
 ---
 
 # 📈 Cross Validation
 
-The project performs **5-Fold Stratified Cross Validation** to ensure the model generalizes well on unseen data.
+To ensure robustness and reduce overfitting, **5-Fold Stratified Cross Validation** was performed.
 
-The average validation performance remained consistent across all folds, indicating a stable and reliable model.
+| Fold | Accuracy | ROC-AUC | F1 Score |
+|-------|---------:|---------:|---------:|
+| Fold 1 | 0.8881 | 0.9541 | 0.9219 |
+| Fold 2 | 0.8887 | 0.9543 | 0.9224 |
+| Fold 3 | 0.8895 | 0.9554 | 0.9229 |
+| Fold 4 | 0.8886 | 0.9543 | 0.9222 |
+| Fold 5 | 0.8911 | 0.9559 | 0.9239 |
+
+### Mean Performance
+
+| Metric | Value |
+|---------|------:|
+| Mean Accuracy | **0.8892** |
+| Mean ROC-AUC | **0.9548** |
+| Mean F1 Score | **0.9227** |
+
+The cross-validation scores demonstrate that the model generalizes consistently across different folds.
 
 ---
 
-# 📉 Learning Curve Analysis
+# 📉 Confusion Matrix
 
-Learning Curve analysis is generated automatically to visualize:
+The confusion matrix illustrates the model's classification performance on the validation dataset.
 
-- Training Performance
-- Validation Performance
-- Underfitting Detection
-- Overfitting Detection
-
-Generated Output
-
-```
-outputs/plots/learning_curve.png
-```
+<p align="center">
+<img src="assets/confusion_matrix.png" width="80%">
+</p>
 
 ---
 
-# 📊 Feature Importance
+# 📈 ROC Curve
 
-The project automatically generates feature importance after training.
+The ROC Curve demonstrates the trade-off between the True Positive Rate (TPR) and False Positive Rate (FPR).
 
-Top important features include:
+The CatBoost model achieved an excellent ROC-AUC score of **0.954**, indicating strong discriminative capability.
+
+<p align="center">
+<img src="assets/roc_curve.png" width="80%">
+</p>
+
+---
+
+# 📚 Learning Curve
+
+The learning curve helps analyze bias and variance by comparing training and validation performance.
+
+The curves indicate that the model learns effectively and shows good generalization without significant overfitting.
+
+<p align="center">
+<img src="assets/learning_curve.png" width="80%">
+</p>
+
+---
+
+# 📌 Feature Importance
+
+Feature importance analysis provides insights into which variables contribute the most to prediction.
+
+The most influential features include:
 
 - Daily Screen Time
 - Weekend Screen Time
 - Notifications Per Day
 - App Opens Per Day
 - Social Media Hours
-- Gaming Hours
-- Sleep Deficit
-- Entertainment Hours
+- Social Ratio
+- Work / Study Hours
 
-Generated Files
-
-```
-outputs/plots/feature_importance.png
-
-outputs/reports/feature_importance.csv
-```
+<p align="center">
+<img src="assets/feature_importance.png" width="90%">
+</p>
 
 ---
 
-# 📈 Visualizations
+# 📂 Generated Outputs
 
-The project automatically creates professional visualizations.
+After running the pipeline, the following outputs are automatically generated.
 
-## Generated Charts
+### 📊 Reports
+
+- EDA Report
+- Evaluation Report
+- Learning Curve Report
+- Model Comparison Report
+- Feature Importance Report
+- Submission Report
+
+---
+
+### 📈 Visualizations
 
 - Correlation Heatmap
 - Histograms
@@ -575,151 +634,117 @@ The project automatically creates professional visualizations.
 - Confusion Matrix
 - ROC Curve
 - Learning Curve
-- Feature Importance
-- Model Comparison
-
-Generated Location
-
-```
-outputs/plots/
-```
+- Feature Importance Plot
 
 ---
 
-# 📄 Reports
+### 💾 Saved Artifacts
 
-Every execution automatically generates detailed reports.
-
-```
-outputs/reports/
-
-├── eda_report.txt
-├── evaluation_report.txt
-├── feature_importance.csv
-├── learning_curve.txt
-├── model_comparison.csv
-├── submission_report.txt
-```
+- Trained CatBoost Model
+- Preprocessing Pipeline
+- Submission CSV
 
 ---
 
-# 📦 Saved Models
+# ⚙ Configuration
 
-The project automatically saves
+All configurable parameters are centralized inside:
 
-```
-models/
-
-├── catboost_model.pkl
-
-├── preprocessor.pkl
+```text
+config/config.py
 ```
 
----
+You can easily modify:
 
-# 📁 Generated Submission
+- Model Selection
+- Random Seed
+- Train/Test Split
+- CatBoost Parameters
+- Cross Validation
+- Hyperparameter Tuning
+- Output Directories
+- File Names
 
-A Kaggle-ready submission file is generated automatically.
-
-```
-outputs/submissions/
-
-submission.csv
-```
-
----
-
-# 🚀 Future Improvements
-
-The following enhancements are planned for future versions.
-
-- SHAP Explainability
-- Optuna Hyperparameter Tuning
-- MLflow Experiment Tracking
-- LightGBM Integration
-- XGBoost Integration
-- FastAPI Deployment
-- Streamlit Dashboard
-- Docker Support
-- CI/CD Pipeline
-- Unit Testing
-- Model Monitoring
-- Ensemble Learning
-- Stacking Models
+without changing the project source code.
 
 ---
 
 # 🛠 Tech Stack
 
-## Programming Language
+| Category | Technologies |
+|-----------|--------------|
+| Language | Python |
+| Machine Learning | Scikit-Learn, CatBoost |
+| Data Analysis | Pandas, NumPy |
+| Visualization | Matplotlib, Seaborn |
+| Model Persistence | Joblib |
+| Environment | Virtual Environment (venv) |
+| Version Control | Git & GitHub |
+| IDE | VS Code |
 
-- Python
+# 🚀 Future Improvements
 
-## Data Processing
+Although the current pipeline provides strong predictive performance, several enhancements can further improve the project.
 
-- Pandas
-- NumPy
+## Planned Improvements
 
-## Machine Learning
-
-- Scikit-Learn
-- CatBoost
-
-## Visualization
-
-- Matplotlib
-- Seaborn
-
-## Utilities
-
-- Joblib
-- Logging
-
----
-
-# 🎯 Key Features
-
-- End-to-End ML Pipeline
-- Modular Codebase
-- Industry-Level Folder Structure
-- Automatic Logging
-- Automatic Report Generation
-- Model Comparison
-- Hyperparameter Tuning
-- Learning Curve Analysis
-- Feature Importance
-- Kaggle Submission Generator
-- Production Ready
+- [ ] SHAP Explainability
+- [ ] Optuna Hyperparameter Optimization
+- [ ] LightGBM Integration
+- [ ] XGBoost Integration
+- [ ] Ensemble Learning
+- [ ] MLflow Experiment Tracking
+- [ ] FastAPI Deployment
+- [ ] Streamlit Web Application
+- [ ] Docker Support
+- [ ] CI/CD with GitHub Actions
+- [ ] Unit Testing
+- [ ] Automatic Data Validation
+- [ ] Model Monitoring
 
 ---
 
-# 👨‍💻 Author
+# 🗺️ Project Roadmap
 
-## Aamir
-
-**B.Sc. Data Science & Artificial Intelligence**
-
-Passionate about
-
-- Machine Learning
-- Artificial Intelligence
-- Data Science
-- Deep Learning
-- Large Language Models (LLMs)
-
-GitHub
-
-https://github.com/aamir-analyst
+| Version | Status | Description |
+|----------|--------|-------------|
+| v1.0 | ✅ Completed | End-to-End ML Pipeline |
+| v1.1 | 🔄 Planned | SHAP Explainability |
+| v1.2 | 🔄 Planned | Optuna Hyperparameter Optimization |
+| v1.3 | 🔄 Planned | FastAPI Deployment |
+| v1.4 | 🔄 Planned | Streamlit Dashboard |
+| v2.0 | 🔄 Planned | Docker + CI/CD + MLflow |
 
 ---
 
-# ⭐ Support
+# 🤝 Contributing
 
-If you found this project useful,
+Contributions are always welcome!
 
-please consider giving this repository a ⭐ on GitHub.
+If you'd like to improve this project:
 
-It helps support the project and motivates future development.
+1. Fork the repository
+2. Create a new branch
+
+```bash
+git checkout -b feature/your-feature
+```
+
+3. Commit your changes
+
+```bash
+git commit -m "Add new feature"
+```
+
+4. Push to GitHub
+
+```bash
+git push origin feature/your-feature
+```
+
+5. Open a Pull Request
+
+Please ensure that your code follows the existing project structure and coding style.
 
 ---
 
@@ -727,14 +752,112 @@ It helps support the project and motivates future development.
 
 This project is licensed under the **MIT License**.
 
-See the LICENSE file for more information.
+See the **LICENSE** file for complete details.
 
 ---
 
-<div align="center">
+# 👨‍💻 Author
 
-## ⭐ Thank You for Visiting ⭐
+## Aamir
 
-Made with ❤️ using Python, Scikit-Learn and CatBoost.
+**Data Science & Artificial Intelligence Student**
 
-</div>
+Passionate about:
+
+- Machine Learning
+- Artificial Intelligence
+- Data Science
+- Computer Vision
+- Deep Learning
+- Large Language Models (LLMs)
+
+**GitHub:** [@aamir-analyst](https://github.com/aamir-analyst)
+---
+
+# 🙏 Acknowledgements
+
+Special thanks to:
+
+- Kaggle
+- Scikit-Learn
+- CatBoost
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Python Community
+- Open Source Community
+
+for providing the tools and resources that made this project possible.
+
+---
+
+# ⭐ Support
+
+If you found this project useful:
+
+⭐ Star this repository
+
+🍴 Fork the repository
+
+🐛 Report issues
+
+💡 Suggest new features
+
+🤝 Contribute to the project
+
+---
+
+# 📬 Feedback
+
+If you have any suggestions or feedback, feel free to open an issue on GitHub.
+
+Your feedback is greatly appreciated.
+
+---
+
+# 🌟 Project Summary
+
+✔ End-to-End Machine Learning Pipeline
+
+✔ Modular Project Structure
+
+✔ Automated EDA
+
+✔ Feature Engineering
+
+✔ Data Preprocessing
+
+✔ Cross Validation
+
+✔ Learning Curve Analysis
+
+✔ Model Comparison
+
+✔ Hyperparameter Tuning Support
+
+✔ Model Evaluation
+
+✔ Feature Importance
+
+✔ Submission Generation
+
+✔ Logging System
+
+✔ Report Generation
+
+✔ Production-Ready Folder Structure
+
+✔ Git Version Control
+
+✔ GitHub Portfolio Ready
+
+---
+
+<p align="center">
+
+### ⭐ If you like this project, don't forget to Star the Repository! ⭐
+
+Made with ❤️ by **Aamir**
+
+</p>
